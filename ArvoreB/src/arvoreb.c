@@ -311,6 +311,33 @@ int minimo(arvoreB r)
     return minimo(r->filho[0]);
 }
 
+static void conta_nos_minimo_aux(arvoreB r, int* total)
+{
+    if(vazia(r))
+        return;
+
+    int i;
+
+    if(r->num_chaves == MIN_CHAVES)
+        ++*total;
+
+    for(i = 0; i <= r->num_chaves; i++){
+        conta_nos_minimo_aux(r->filho[i], total);
+    }
+}
+
+int conta_nos_minimo_chaves(arvoreB r)
+{
+    if(vazia(r))
+        return 0;
+
+    int total = 0;
+
+    conta_nos_minimo_aux(r, &total);
+
+    return total;
+}
+
 void imprimir_niveis(arvoreB r)
 {
     if(vazia(r))

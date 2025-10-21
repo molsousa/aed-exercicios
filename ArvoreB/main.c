@@ -37,9 +37,9 @@ int main()
     r = inserir(r, 16);
     r = inserir(r, 3);
 
-    //r = remover(r, 39);
-    //r = remover(r, 61);
-    //r = remover(r, 24);
+    r = remover(r, 39);
+    r = remover(r, 61);
+    r = remover(r, 24);
 
     imprimir_niveis(r);
 
