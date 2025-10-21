@@ -1,0 +1,12 @@
+# depslib dependency file v1.0
+1761067889 source:c:\users\sousa\desktop\aed-exercicios\arvoreb\main.c
+	<stdio.h>
+	"include/arvoreb.h"
+
+1761067239 c:\users\sousa\desktop\aed-exercicios\arvoreb\include\arvoreb.h
+
+1761082559 source:c:\users\sousa\desktop\aed-exercicios\arvoreb\src\arvoreb.c
+	<stdio.h>
+	<stdlib.h>
+	"../include/arvoreb.h"
+

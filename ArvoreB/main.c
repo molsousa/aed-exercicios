@@ -1,42 +1,49 @@
+#include <stdio.h>
 #include "include/arvoreb.h"
 
 int main()
 {
-    arvoreB raiz = criar_arvore();
+    arvoreB r = criar_arvore();
 
-    raiz = inserir(raiz, 25);
-    raiz = inserir(raiz, 20);
-    raiz = inserir(raiz, 15);
-    raiz = inserir(raiz, 10);
-    raiz = inserir(raiz, 5);
-    raiz = inserir(raiz, 30);
-    raiz = inserir(raiz, 40);
-    raiz = inserir(raiz, 35);
-    raiz = inserir(raiz, 1);
-    raiz = inserir(raiz, 45);
-    raiz = inserir(raiz, 52);
-    raiz = inserir(raiz, 21);
-    raiz = inserir(raiz, 17);
-    raiz = inserir(raiz, 19);
-    raiz = inserir(raiz, 32);
-    raiz = inserir(raiz, 42);
-    raiz = inserir(raiz, 39);
-    raiz = inserir(raiz, 28);
-    raiz = inserir(raiz, 11);
-    raiz = inserir(raiz, 7);
-    raiz = inserir(raiz, 2);
-    raiz = inserir(raiz, 91);
-    raiz = inserir(raiz, 73);
-    raiz = inserir(raiz, 54);
-    raiz = inserir(raiz, 27);
-    raiz = inserir(raiz, 65);
-    raiz = inserir(raiz, 61);
-    raiz = inserir(raiz, 92);
-    raiz = inserir(raiz, 24);
-    raiz = inserir(raiz, 16);
-    raiz = inserir(raiz, 3);
+    r = inserir(r, 25);
+    r = inserir(r, 20);
+    r = inserir(r, 15);
+    r = inserir(r, 10);
+    r = inserir(r, 5);
+    r = inserir(r, 30);
+    r = inserir(r, 40);
+    r = inserir(r, 35);
+    r = inserir(r, 1);
+    r = inserir(r, 45);
+    r = inserir(r, 52);
+    r = inserir(r, 21);
+    r = inserir(r, 17);
+    r = inserir(r, 19);
+    r = inserir(r, 32);
+    r = inserir(r, 42);
+    r = inserir(r, 39);
+    r = inserir(r, 28);
+    r = inserir(r, 11);
+    r = inserir(r, 7);
+    r = inserir(r, 2);
+    r = inserir(r, 91);
+    r = inserir(r, 73);
+    r = inserir(r, 54);
+    r = inserir(r, 27);
+    r = inserir(r, 65);
+    r = inserir(r, 61);
+    r = inserir(r, 92);
+    r = inserir(r, 24);
+    r = inserir(r, 16);
+    r = inserir(r, 3);
 
-    imprimir_niveis(raiz);
+    //r = remover(r, 39);
+    //r = remover(r, 61);
+    //r = remover(r, 24);
+
+    imprimir_niveis(r);
+
+    printf("%d\n", conta_nos_minimo_chaves(r));
 
     return 0;
 }

@@ -132,6 +132,185 @@ void inserir_aux(arvoreB r, int info)
     }
 }
 
+boolean underflow(arvoreB r)
+{
+    if(!vazia(r) && r->num_chaves < MIN_CHAVES)
+        return true;
+
+    return false;
+}
+
+arvoreB remover(arvoreB r, int chave)
+{
+    if(vazia(r))
+        return r;
+
+    int pos;
+    int achou = busca_pos(r, chave, &pos);
+    int i;
+
+    if(achou){
+        if(eh_folha(r)){
+            for(i = pos; i < r->num_chaves - 1; i++)
+                r->chave[i] = r->chave[i + 1];
+
+            r->num_chaves--;
+        }
+        else{
+            arvoreB predecessor = r->filho[pos];
+            while(!eh_folha(predecessor))
+                predecessor = predecessor->filho[predecessor->num_chaves];
+
+            int chave_predecessor = predecessor->chave[predecessor->num_chaves - 1];
+            r->chave[pos] = chave_predecessor;
+            r->filho[pos] = remover(r->filho[pos], chave_predecessor);
+
+            if(underflow(r->filho[pos]))
+                r = tratar_underflow(r, pos);
+        }
+    }
+    else{
+        r->filho[pos] = remover(r->filho[pos], chave);
+
+        if(underflow(r->filho[pos]))
+            r = tratar_underflow(r, pos);
+    }
+
+    if(r->num_chaves == 0){
+        arvoreB nova_raiz = r->filho[0];
+        free(r);
+        return nova_raiz;
+    }
+
+    return r;
+}
+
+arvoreB tratar_underflow(arvoreB r, int pos)
+{
+    arvoreB no_underflow = r->filho[pos];
+    int i;
+
+    if(pos > 0 && r->filho[pos - 1]->num_chaves > MIN_CHAVES){
+        arvoreB irmao_esq = r->filho[pos - 1];
+
+        for(i = no_underflow->num_chaves; i > 0; i--)
+            no_underflow->chave[i] = no_underflow->chave[i - 1];
+
+        no_underflow->chave[0] = r->chave[pos - 1];
+        no_underflow->num_chaves++;
+
+        r->chave[pos - 1] = irmao_esq->chave[irmao_esq->num_chaves - 1];
+
+        if(!eh_folha(no_underflow)){
+            for(i = no_underflow->num_chaves; i > 0; i--)
+                no_underflow->filho[i] = no_underflow->filho[i - 1];
+
+            no_underflow->filho[0] = irmao_esq->filho[irmao_esq->num_chaves];
+        }
+
+        irmao_esq->num_chaves--;
+    }
+    else if(pos < r->num_chaves && r->filho[pos + 1]->num_chaves > MIN_CHAVES){
+        arvoreB irmao_dir = r->filho[pos + 1];
+
+        no_underflow->chave[no_underflow->num_chaves] = r->chave[pos];
+        no_underflow->num_chaves++;
+
+        r->chave[pos] = irmao_dir->chave[0];
+
+        if(!eh_folha(no_underflow))
+            no_underflow->filho[no_underflow->num_chaves] = irmao_dir->filho[0];
+
+        for(i = 0; i < irmao_dir->num_chaves - 1; i++)
+            irmao_dir->chave[i] = irmao_dir->chave[i + 1];
+
+        if(!eh_folha(irmao_dir))
+            for(i = 0; i < irmao_dir->num_chaves; i++)
+                irmao_dir->filho[i] = irmao_dir->filho[i + 1];
+
+        irmao_dir->num_chaves--;
+    }
+    else{
+        if(pos > 0){
+            arvoreB irmao_esq = r->filho[pos - 1];
+
+            irmao_esq->chave[irmao_esq->num_chaves] = r->chave[pos - 1];
+            irmao_esq->num_chaves++;
+
+            for(i = 0; i < no_underflow->num_chaves; i++)
+                irmao_esq->chave[irmao_esq->num_chaves+i] = no_underflow->chave[i];
+
+            if(!eh_folha(no_underflow))
+                for(i = 0; i <= no_underflow->num_chaves; i++)
+                    irmao_esq->filho[irmao_esq->num_chaves+i] = no_underflow->filho[i];
+
+            irmao_esq->num_chaves += no_underflow->num_chaves;
+
+            for(i = pos - 1; i < r->num_chaves - 1; i++)
+                r->chave[i] = r->chave[i+1];
+
+            for(i = pos; i < r->num_chaves; i++)
+                r->filho[i] = r->filho[i+1];
+
+            r->num_chaves--;
+
+            if(eh_folha(irmao_esq)){
+                for(i = irmao_esq->num_chaves - ((ORDEM-1)/2); i < ORDEM; i++)
+                    irmao_esq->filho[i] = NULL;
+            }
+            free(no_underflow);
+        }
+        else{
+            arvoreB irmao_dir = r->filho[pos+1];
+
+            no_underflow->chave[no_underflow->num_chaves] = r->chave[pos];
+            no_underflow->num_chaves++;
+
+            for(i = 0; i < irmao_dir->num_chaves; i++)
+                no_underflow->chave[no_underflow->num_chaves+i] = irmao_dir->chave[i];
+
+            if(!eh_folha(no_underflow))
+                for(i = 0; i <= irmao_dir->num_chaves; i++)
+                    no_underflow->filho[no_underflow->num_chaves+i] = irmao_dir->filho[i];
+
+            no_underflow->num_chaves += irmao_dir->num_chaves;
+
+            for(i = pos; i < r->num_chaves - 1; i++)
+                r->chave[i] = r->chave[i+1];
+
+            for(i = pos + 1; i < r->num_chaves; i++)
+                r->filho[i] = r->filho[i+1];
+
+            r->num_chaves--;
+            free(irmao_dir);
+        }
+    }
+
+    return r;
+}
+
+int maximo(arvoreB r)
+{
+    if(vazia(r))
+        return 0;
+
+    if(eh_folha(r))
+        return r->chave[r->num_chaves-1];
+
+    return maximo(r->filho[r->num_chaves]);
+}
+
+int minimo(arvoreB r)
+{
+    if(vazia(r))
+        return 0;
+
+    if(eh_folha(r))
+        return r->chave[0];
+
+    return minimo(r->filho[0]);
+}
+
 void imprimir_niveis(arvoreB r)
 {
     if(vazia(r))
@@ -157,9 +336,10 @@ void imprimir_niveis(arvoreB r)
             }
             printf("] ");
 
-            for(j = 0; j <= atual->num_chaves; j++)
+            for(j = 0; j <= atual->num_chaves; j++){
                 if(atual->filho[j] != NULL)
                     aux[fim++] = atual->filho[j];
+            }
         }
         printf("\n");
     }
